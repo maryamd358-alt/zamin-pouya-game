@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>زمین پویا | چالش نجات زمین</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap');
+:root{--navy:#172554;--blue:#2563eb;--teal:#0f766e;--gold:#f59e0b;--cream:#fffaf0;--ink:#172033}
+*{box-sizing:border-box} body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(145deg,#dbeafe,#ecfeff 55%,#fef3c7);color:var(--ink);min-height:100vh;padding:18px}
+.wrap{max-width:850px;margin:auto}.hero{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;border-radius:26px;padding:24px;text-align:center;box-shadow:0 12px 30px #1e3a8a33;position:relative;overflow:hidden}
+.hero:after{content:"🌋";font-size:100px;position:absolute;left:15px;bottom:-22px;opacity:.18}.tag{display:inline-block;background:#ffffff24;padding:6px 14px;border-radius:30px;font-size:13px}
+h1{font-size:clamp(25px,5vw,38px);margin:10px 0 5px}.hero p{margin:0;color:#dbeafe}
+.panel{background:#ffffffed;border:1px solid #dbeafe;border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 8px 24px #1e3a8a12}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#eff6ff;color:#1e40af;border-radius:14px;padding:8px 13px;font-weight:800;font-size:14px}
+.progress{height:10px;background:#e5e7eb;border-radius:20px;overflow:hidden;margin:16px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#2563eb);transition:width .3s}
+.level{color:#0f766e;font-weight:800;font-size:14px}.question{font-size:21px;font-weight:800;line-height:1.9;margin:12px 0 18px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.option{border:2px solid #dbeafe;background:#f8fbff;border-radius:16px;padding:14px;text-align:right;font:inherit;font-weight:700;cursor:pointer;min-height:66px;transition:.15s;color:var(--ink)}.option:hover{border-color:#60a5fa;transform:translateY(-2px)}.option:disabled{cursor:default;transform:none}.option.correct{background:#dcfce7;border-color:#16a34a}.option.wrong{background:#fee2e2;border-color:#ef4444}
+.feedback{margin-top:14px;border-radius:15px;padding:13px 15px;line-height:1.8;font-weight:700;display:none}.feedback.show{display:block}.good{background:#dcfce7;color:#166534}.bad{background:#fff7ed;color:#9a3412}
+button.main{border:0;background:linear-gradient(120deg,#0f766e,#0d9488);color:white;padding:13px 24px;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;margin-top:15px}button.main:disabled{opacity:.5;cursor:default}
+.start{text-align:center}.start .big{font-size:58px}.start p{line-height:2;color:#475569}.name{width:min(100%,330px);padding:13px;border:2px solid #bfdbfe;border-radius:13px;font:inherit;text-align:center;margin-top:8px}
+.hidden{display:none!important}.finish{text-align:center}.score{font-size:48px;color:#0f766e;font-weight:900}.review{text-align:right;line-height:2;background:#f8fafc;padding:14px;border-radius:15px;margin-top:15px}
+footer{text-align:center;color:#64748b;font-size:12px;padding:18px}
+@media(max-width:600px){body{padding:10px}.panel{padding:16px}.options{grid-template-columns:1fr}.question{font-size:18px}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><span class="tag">علوم ششم • درس پنجم</span><h1>🌍 چالش نجات زمین</h1><p>زمین پویاست؛ ببین چقدر رازهایش را بلدی!</p></header>
+
+<section class="panel start" id="start">
+<div class="big">🧭🌋</div>
+<h2>آماده‌ای وارد مأموریت علمی شوی؟</h2>
+<p>به ۱۰ پرسش چهارگزینه‌ای پاسخ بده، امتیاز جمع کن و نشان «کاوشگر زمین» را به دست بیاور.<br>برای هر پاسخ درست ۱۰ امتیاز می‌گیری.</p>
+<input class="name" id="player" maxlength="24" placeholder="نامت را بنویس (اختیاری)">
+<br><button class="main" onclick="begin()">شروع بازی 🚀</button>
+</section>
+
+<section class="panel hidden" id="game">
+<div class="row"><span class="level" id="level">مرحله ۱ از ۱۰</span><div class="stats"><span class="pill" id="score">⭐ امتیاز: ۰</span><span class="pill" id="streak">🔥 پیاپی: ۰</span></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback"></div>
+<button class="main" id="next" onclick="nextQuestion()" disabled>پرسش بعدی ←</button>
+</section>
+
+<section class="panel finish hidden" id="finish">
+<div class="big">🏆</div><h2 id="finishTitle">آفرین، کاوشگر زمین!</h2>
+<div class="score" id="finalScore">۰ از ۱۰۰</div>
+<p id="message"></p>
+<div class="review" id="review"></div>
+<button class="main" onclick="restart()">بازی دوباره 🔁</button>
+</section>
+<footer>یک بازی کلاسی برای مرور درس «زمین پویا»</footer>
+</div>
+<script>
+const questions=[
+{q:"سنگ‌کرهٔ زمین از چندین بخش بزرگ تشکیل شده است که به آن‌ها چه می‌گویند؟",a:["ورقه‌های سنگ‌کره","لایه‌های هوا","رودهای زیرزمینی","ابرهای سنگی"],c:0,e:"سنگ‌کره از ورقه‌های بزرگی تشکیل شده که بسیار آهسته حرکت می‌کنند."},
+{q:"کدام عبارت دربارهٔ حرکت ورقه‌های سنگ‌کره درست است؟",a:["همیشه با سرعت زیاد حرکت می‌کنند","حرکت آن‌ها بسیار آهسته است","هیچ‌گاه حرکت نمی‌کنند","فقط هنگام زلزله حرکت می‌کنند"],c:1,e:"ورقه‌ها پیوسته و بسیار آهسته حرکت می‌کنند؛ این حرکت در زمان طولانی تغییرات بزرگی ایجاد می‌کند."},
+{q:"وقتی دو ورقه به سمت یکدیگر حرکت کنند، چه اتفاقی ممکن است رخ دهد؟",a:["فقط باران می‌بارد","کوه‌زایی و زمین‌لرزه","روز و شب ایجاد می‌شود","جزر و مد متوقف می‌شود"],c:1,e:"برخورد ورقه‌ها می‌تواند باعث چین‌خوردگی، تشکیل کوه و زمین‌لرزه شود."},
+{q:"اگر دو ورقه از هم دور شوند، کدام اتفاق ممکن است رخ دهد؟",a:["مواد مذاب از شکاف بالا بیایند","همهٔ کوه‌ها ناپدید شوند","حرکت زمین متوقف شود","بادهای شدید ایجاد شوند"],c:0,e:"در بعضی مرزهای دورشونده، مواد مذاب بالا می‌آیند و پس از سرد شدن پوستهٔ جدید می‌سازند."},
+{q:"زمین‌لرزه بیشتر به چه علت رخ می‌دهد؟",a:["وزش باد","آزاد شدن ناگهانی انرژی درون زمین","بارش برف","تابش نور خورشید"],c:1,e:"با آزاد شدن ناگهانی انرژی درون زمین، لرزش‌هایی در زمین ایجاد می‌شود."},
+{q:"لرزش‌های ناشی از زمین‌لرزه چگونه در زمین پخش می‌شوند؟",a:["به شکل موج‌های لرزه‌ای","به شکل پرتوهای نور","به شکل قطره‌های آب","به شکل جریان باد"],c:0,e:"انرژی زمین‌لرزه به صورت موج‌های لرزه‌ای در زمین انتشار پیدا می‌کند."},
+{q:"مواد مذابی که از دهانهٔ آتشفشان به سطح زمین می‌رسند چه نام دارند؟",a:["ماسه","گدازه","بخار آب","خاک رس"],c:1,e:"مواد مذاب پس از رسیدن به سطح زمین گدازه نامیده می‌شوند."},
+{q:"کدام مورد از پیامدهای احتمالی فعالیت آتشفشان است؟",a:["خروج خاکستر و گاز","تغییر فصل‌ها","خاموش شدن خورشید","توقف حرکت ابرها"],c:0,e:"در فوران آتشفشان ممکن است گدازه، خاکستر و گاز از دهانه خارج شود."},
+{q:"چرا در برخی مناطق زمین‌لرزه و آتشفشان بیشتر دیده می‌شود؟",a:["چون به مرز ورقه‌های سنگ‌کره نزدیک‌اند","چون همیشه هوای گرم‌تری دارند","چون رودخانه‌های بیشتری دارند","چون از خورشید دورترند"],c:0,e:"بسیاری از زمین‌لرزه‌ها و آتشفشان‌ها در نزدیکی مرز ورقه‌های سنگ‌کره رخ می‌دهند."},
+{q:"کدام جمله نتیجه‌گیری دقیق‌تری از درس زمین پویاست؟",a:["سطح زمین همیشه ثابت است","حرکت ورقه‌ها در تغییر چهرهٔ زمین نقش دارد","آتشفشان‌ها هیچ ارتباطی با درون زمین ندارند","زمین‌لرزه فقط در دریا رخ می‌دهد"],c:1,e:"حرکت ورقه‌ها در طول زمان باعث تغییر شکل سطح زمین و رخدادهایی مانند کوه‌زایی و زمین‌لرزه می‌شود."}
+];
+let index=0,score=0,streak=0,answers=[],player="";
+const fa=n=>String(n).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function begin(){player=document.getElementById('player').value.trim();document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');show();}
+function show(){
+let q=questions[index];document.getElementById('level').textContent=`مرحله ${fa(index+1)} از ۱۰`;document.getElementById('score').textContent=`⭐ امتیاز: ${fa(score)}`;document.getElementById('streak').textContent=`🔥 پیاپی: ${fa(streak)}`;document.getElementById('bar').style.width=(index/10*100)+'%';document.getElementById('question').textContent=q.q;
+let box=document.getElementById('options');box.innerHTML='';document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';document.getElementById('next').disabled=true;document.getElementById('next').textContent=index===9?'دیدن نتیجه 🏆':'پرسش بعدی ←';
+q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='option';b.textContent=['الف','ب','ج','د'][i]+') '+a;b.onclick=()=>choose(i);box.appendChild(b);});
+}
+function choose(choice){
+let q=questions[index],correct=choice===q.c;answers.push({choice,correct});let opts=[...document.querySelectorAll('.option')];opts.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');if(i===choice&&!correct)b.classList.add('wrong');});
+if(correct){score+=10;streak++;}else streak=0;
+document.getElementById('score').textContent=`⭐ امتیاز: ${fa(score)}`;document.getElementById('streak').textContent=`🔥 پیاپی: ${fa(streak)}`;
+let f=document.getElementById('feedback');f.className='feedback show '+(correct?'good':'bad');f.textContent=(correct?'درست گفتی! 🌟 ':'این بار نه؛ نکته را یاد بگیر. ') + q.e;document.getElementById('next').disabled=false;
+}
+function nextQuestion(){index++;if(index<questions.length)show();else finish();}
+function finish(){
+document.getElementById('game').classList.add('hidden');document.getElementById('finish').classList.remove('hidden');document.getElementById('bar').style.width='100%';
+document.getElementById('finishTitle').textContent=player?`آفرین ${player}، کاوشگر زمین!`:'آفرین، کاوشگر زمین!';
+document.getElementById('finalScore').textContent=fa(score)+' از ۱۰۰';
+let msg=score===100?'فوق‌العاده بود! همهٔ رازها را کشف کردی. 🥇':score>=70?'عملکردت عالی بود؛ فقط چند نکته برای مرور باقی مانده است. 🌟':score>=50?'خوب پیش رفتی! با مرور توضیحات، قوی‌تر می‌شوی. 💪':'این بازی یک فرصت برای یادگیری دوباره بود؛ یک بار دیگر امتحان کن. 🌱';
+document.getElementById('message').textContent=msg;
+let wrong=answers.map((a,i)=>a.correct?null:`پرسش ${fa(i+1)}: پاسخ درست «${questions[i].a[questions[i].c]}» بود.`).filter(Boolean);
+document.getElementById('review').innerHTML='<b>مرور پاسخ‌ها</b><br>'+(wrong.length?wrong.join('<br>'):'همهٔ پاسخ‌ها درست بود؛ آفرین! 🎉');
+}
+function restart(){index=0;score=0;streak=0;answers=[];document.getElementById('finish').classList.add('hidden');document.getElementById('game').classList.remove('hidden');show();}
+</script>
+</body></html>
